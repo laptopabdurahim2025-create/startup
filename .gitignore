@@ -1,0 +1,16 @@
+# Environment variables
+.env
+
+# API key configuration (contains sensitive keys)
+config.js
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

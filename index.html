@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zukko AI - Ultimate ta'lim platformasi. Admin, Doctor, Teacher va Student uchun.">
+    <title>Zukko AI - Ultimate Edition</title>
+
+    <!-- Design System -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Icons: Font Awesome 6 Pro -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Markdown Renderer -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Chart.js v4 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Favicon -->
+    <link rel="icon" href="https://img.icons8.com/fluency/48/artificial-intelligence.png" type="image/png">
+</head>
+
+<body>
+
+    <!-- ============================================================
+         TOAST NOTIFICATION CONTAINER
+         ============================================================ -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ============================================================
+         AUTHENTICATION LAYER
+         ============================================================ -->
+    <div id="auth-layer" class="auth-overlay">
+        <div class="auth-card">
+            <!-- Logo -->
+            <div style="margin-bottom: 1.5rem;">
+                <img src="https://img.icons8.com/fluency/96/artificial-intelligence.png" alt="Zukko AI Logo"
+                    style="width: 72px; height: 72px; margin: 0 auto; filter: drop-shadow(0 0 20px rgba(99,102,241,0.5));">
+            </div>
+
+            <!-- Title -->
+            <h1 class="text-gradient" style="font-size: 2.6rem; letter-spacing: -0.04em;">ZUKKO.AI</h1>
+            <p class="auth-subtitle">Ultimate ta'lim va boshqaruv platformasi</p>
+
+            <!-- ===== LOGIN FORM ===== -->
+            <div id="login-form">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i> Foydalanuvchi nomi
+                    </label>
+                    <input type="text" id="login-username" placeholder="Login kiriting..." autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock"></i> Parol
+                    </label>
+                    <input type="password" id="login-password" placeholder="Parolingiz..."
+                        autocomplete="current-password">
+                </div>
+
+                <button class="btn btn-gradient btn-lg w-full" onclick="Auth.login()" style="margin-top: 0.5rem;">
+                    <i class="fas fa-sign-in-alt"></i> Tizimga Kirish
+                </button>
+
+                <div class="auth-toggle">
+                    Hisobingiz yo'qmi?
+                    <span onclick="DOM.toggleAuthMode()">Ro'yxatdan o'tish</span>
+                </div>
+            </div>
+
+            <!-- ===== REGISTER FORM ===== -->
+            <div id="register-form" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user-plus"></i> Login
+                    </label>
+                    <input type="text" id="reg-username" placeholder="Login tanlang..." autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-key"></i> Parol
+                    </label>
+                    <input type="password" id="reg-password" placeholder="Kuchli parol yarating..."
+                        autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-id-card"></i> Rol tanlang
+                    </label>
+                    <select id="reg-role">
+                        <option value="student">O'quvchi (Student)</option>
+                        <option value="doctor">Doktor (Doctor)</option>
+                        <option value="teacher">O'qituvchi (Teacher)</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-gradient btn-lg w-full" onclick="Auth.register()" style="margin-top: 0.5rem;">
+                    <i class="fas fa-user-check"></i> Hisob Yaratish
+                </button>
+
+                <div class="auth-toggle">
+                    Allaqachon hisobingiz bormi?
+                    <span onclick="DOM.toggleAuthMode()">Tizimga kirish</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MAIN APPLICATION CONTAINER
+         ============================================================ -->
+    <div id="app-container" class="hidden" style="display:flex; width:100%; height:100%;">
+
+        <!-- ========================================================
+             SIDEBAR NAVIGATION
+             ======================================================== -->
+        <nav class="sidebar" id="sidebar">
+            <!-- Brand -->
+            <div class="brand">
+                <div class="brand-logo">
+                    <img src="https://img.icons8.com/fluency/48/artificial-intelligence.png" alt="Logo"
+                        style="width: 28px; height: 28px; filter: brightness(1.2);">
+                </div>
+                <span class="brand-text">ZUKKO</span>
+            </div>
+
+            <!-- Main Navigation -->
+            <ul class="nav-menu">
+                <!-- Dashboard -->
+                <li class="nav-item active" data-page="dashboard" onclick="Router.go('dashboard')">
+                    <i class="fas fa-grid-2"></i>
+                    <span class="nav-label">Dashboard</span>
+                </li>
+
+                <!-- AI Chat -->
+                <li class="nav-item" data-page="chat" onclick="Router.go('chat')">
+                    <i class="fas fa-robot"></i>
+                    <span class="nav-label">AI Assistant</span>
+                </li>
+
+                <!-- Ariza Generator -->
+                <li class="nav-item" data-page="ariza" onclick="Router.go('ariza')">
+                    <i class="fas fa-file-signature"></i>
+                    <span class="nav-label">Ariza Generator</span>
+                </li>
+
+                <!-- Notes -->
+                <li class="nav-item" data-page="notes" onclick="Router.go('notes')">
+                    <i class="fas fa-sticky-note"></i>
+                    <span class="nav-label">Eslatmalar</span>
+                </li>
+
+                <!-- Separator: Role Specific -->
+                <div class="nav-separator"></div>
+                <div class="nav-section-title">Maxsus</div>
+
+                <!-- Admin Panel (hidden by default) -->
+                <li class="nav-item hidden role-admin" data-page="admin" onclick="Router.go('admin')">
+                    <i class="fas fa-shield-halved" style="color: var(--secondary-400);"></i>
+                    <span class="nav-label">Admin Panel</span>
+                </li>
+
+                <!-- Doctor Mode (hidden by default) -->
+                <li class="nav-item hidden role-doctor" data-page="doctor" onclick="Router.go('doctor')">
+                    <i class="fas fa-stethoscope" style="color: var(--accent-400);"></i>
+                    <span class="nav-label">Doktor Kabineti</span>
+                </li>
+
+                <!-- Teacher Mode (hidden by default) -->
+                <li class="nav-item hidden role-teacher" data-page="teacher" onclick="Router.go('teacher')">
+                    <i class="fas fa-chalkboard-user" style="color: var(--warning);"></i>
+                    <span class="nav-label">O'qituvchi</span>
+                </li>
+
+                <!-- Separator -->
+                <div class="nav-separator"></div>
+
+                <!-- Settings -->
+                <li class="nav-item" data-page="settings" onclick="Router.go('settings')">
+                    <i class="fas fa-gear"></i>
+                    <span class="nav-label">Sozlamalar</span>
+                </li>
+            </ul>
+
+            <!-- Logout Button (Bottom) -->
+            <div style="padding: 0 0.75rem; margin-top: auto;">
+                <li class="nav-item" onclick="Auth.logout()" style="color: var(--danger);">
+                    <i class="fas fa-right-from-bracket"></i>
+                    <span class="nav-label">Chiqish</span>
+                </li>
+            </div>
+        </nav>
+
+        <!-- ========================================================
+             MAIN CONTENT WRAPPER
+             ======================================================== -->
+        <main class="main-wrapper">
+
+            <!-- Top Bar / Header -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <!-- Mobile Menu Toggle -->
+                    <button class="btn btn-ghost btn-icon" onclick="DOM.toggleSidebar()" style="display:none;"
+                        id="mobile-menu-btn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <div class="page-title" id="page-title">Dashboard</div>
+                        <div class="breadcrumb">
+                            <i class="fas fa-home" style="font-size: 0.7rem;"></i>
+                            / <span id="breadcrumb-text">Bosh sahifa</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="top-bar-right">
+                    <!-- Notifications -->
+                    <button class="notification-btn"
+                        onclick="Toast.show('Hozircha yangi bildirishnomalar yo\'q', 'info')">
+                        <i class="fas fa-bell"></i>
+                        <div class="notification-badge" id="notif-badge" style="display:none;">0</div>
+                    </button>
+
+                    <!-- User Profile Pill -->
+                    <div class="user-profile">
+                        <div class="user-avatar" id="user-avatar">U</div>
+                        <div class="user-info">
+                            <div class="user-info-name" id="user-name">User</div>
+                            <div class="user-info-role" id="user-role-display">student</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Area -->
+            <div id="content-area" class="content-area">
+                <!-- Content is injected by Router -->
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================================
+         VIEW TEMPLATES
+         ============================================================ -->
+
+    <!-- ===== DASHBOARD VIEW ===== -->
+    <template id="view-dashboard">
+        <div class="page-header animate-fadeIn">
+            <h1>Xush kelibsiz, <span class="text-gradient-static" id="dash-welcome-name">User</span></h1>
+            <p>Bugungi faoliyatingiz va tizim holati</p>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="bento-grid">
+            <!-- Stat: News -->
+            <div class="card stat-card card-glow-primary animate-fadeIn delay-1">
+                <div class="stat-icon-bg stat-icon-primary"><i class="fas fa-newspaper"></i></div>
+                <div class="stat-label">Yangiliklar</div>
+                <div class="stat-value" id="dash-news-count">0</div>
+                <div class="stat-change positive"><i class="fas fa-arrow-up"></i> Yangi</div>
+            </div>
+
+            <!-- Stat: Tasks -->
+            <div class="card stat-card card-glow-secondary animate-fadeIn delay-2">
+                <div class="stat-icon-bg stat-icon-secondary"><i class="fas fa-list-check"></i></div>
+                <div class="stat-label">Vazifalar</div>
+                <div class="stat-value" id="dash-task-count">0</div>
+                <div class="stat-change positive"><i class="fas fa-arrow-up"></i> Faol</div>
+            </div>
+
+            <!-- Stat: XP -->
+            <div class="card stat-card card-glow-accent animate-fadeIn delay-3">
+                <div class="stat-icon-bg stat-icon-accent"><i class="fas fa-bolt"></i></div>
+                <div class="stat-label">XP Ball</div>
+                <div class="stat-value" id="dash-xp">0</div>
+                <div class="progress-bar">
+                    <div class="progress-bar-fill" id="xp-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Stat: Level -->
+            <div class="card stat-card animate-fadeIn delay-4">
+                <div class="stat-icon-bg stat-icon-warning"><i class="fas fa-trophy"></i></div>
+                <div class="stat-label">Daraja</div>
+                <div class="stat-value" id="dash-level">1</div>
+                <div class="stat-change positive"><i class="fas fa-star"></i> Yangi boshlagan</div>
+            </div>
+        </div>
+
+        <!-- News Feed + Quick Actions Row -->
+        <div class="bento-grid" style="grid-template-columns: 2fr 1fr;">
+            <!-- News Feed -->
+            <div class="card span-full animate-fadeIn delay-3">
+                <h3><i class="fas fa-rss" style="color: var(--primary-400); margin-right: 8px;"></i> Yangiliklar Lentasi
+                </h3>
+                <div id="news-feed" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div class="empty-state" style="padding: 2rem;">
+                        <i class="fas fa-inbox"></i>
+                        <h3>Yangiliklar yo'q</h3>
+                        <p>Admin yangilik chop etganda bu yerda ko'rinadi</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Tasks -->
+            <div class="card animate-fadeIn delay-4">
+                <h3><i class="fas fa-clipboard-list" style="color: var(--warning); margin-right: 8px;"></i> Vazifalar
+                </h3>
+                <div id="task-feed" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div class="empty-state" style="padding: 2rem;">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Vazifalar yo'q</h3>
+                        <p>Barcha vazifalar bajarildi!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- ===== AI CHAT VIEW ===== -->
+    <template id="view-chat">
+        <div class="chat-container">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="flex items-center gap-3">
+                    <div
+                        style="width:40px; height:40px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-lg); display:flex; align-items:center; justify-content:center;">
+                        <img src="https://img.icons8.com/fluency/48/chatbot.png" alt="AI"
+                            style="width: 24px; height: 24px;">
+                    </div>
+                    <div>
+                        <h2>AI Assistant</h2>
+                        <div class="text-xs text-muted">
+                            <i class="fas fa-circle" style="color: var(--accent); font-size: 0.5rem;"></i> Online
+                        </div>
+                    </div>
+                </div>
+                <select id="chat-mode" class="btn btn-secondary" style="min-width: 180px; font-size: 0.85rem;"
+                    onchange="Chat.changeMode(this.value)">
+                    <option value="universal">Universal Yordamchi</option>
+                    <option value="english">Ingliz tili o'qituvchi</option>
+                    <option value="coding">Dasturlash mentori</option>
+                    <option value="math">Matematika yordamchi</option>
+                    <option value="doctor">Tibbiyot assistenti</option>
+                    <option value="writer">Yozuvchi yordamchi</option>
+                </select>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-history" id="chat-messages">
+                <div class="message ai">
+                    Assalomu alaykum! Men <strong>Zukko AI</strong> yordamchisiman. Sizga qanday yordam bera olaman?
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-area">
+                <button class="btn btn-ghost btn-icon" onclick="Chat.clearHistory()" title="Tarixni tozalash"
+                    style="flex-shrink:0;">
+                    <i class="fas fa-broom" style="font-size: 0.9rem;"></i>
+                </button>
+                <input type="text" id="chat-input" placeholder="Savolingizni yozing..."
+                    onkeydown="if(event.key==='Enter') Chat.send()" autocomplete="off">
+                <button class="send-btn" onclick="Chat.send()" id="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <!-- ===== ARIZA GENERATOR VIEW ===== -->
+    <template id="view-ariza">
+        <div class="page-header animate-fadeIn">
+            <h1><i class="fas fa-file-signature" style="color: var(--accent-400);"></i> Ariza Generator</h1>
+            <p>Rasmiy arizalarni AI yordamida bir necha soniyada yarating</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 1000px;">
+            <!-- Form Card -->
+            <div class="card animate-fadeIn delay-1">
+                <h3><i class="fas fa-pen-nib" style="color: var(--primary-400); margin-right: 8px;"></i> Ma'lumotarni
+                    kiriting</h3>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Ariza turi</label>
+                    <select id="ariza-type">
+                        <option value="umumiy">Umumiy ariza</option>
+                        <option value="ishga">Ishga qabul uchun</option>
+                        <option value="talaba">Talaba arizasi</option>
+                        <option value="kasal">Kasallik sababli</option>
+                        <option value="shikoyat">Shikoyat arizasi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kimga (Tashkilot yoki Shaxs)</label>
+                    <input type="text" id="ariza-to" placeholder="Masalan: Maktab direktori A.Karimovga">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kimdan (Sizning ma'lumotingiz)</label>
+                    <input type="text" id="ariza-from" placeholder="Masalan: 10-sinf o'quvchisi B.Valiyev">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ariza sababi va mazmuni</label>
+                    <textarea id="ariza-reason" placeholder="Ariza sababini batafsil yozing..."
+                        style="min-height: 120px;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Sana</label>
+                    <input type="date" id="ariza-date">
+                </div>
+
+                <button class="btn btn-gradient btn-lg w-full" onclick="Tools.generateAriza()">
+                    <i class="fas fa-wand-magic-sparkles"></i> Arizani Yaratish
+                </button>
+            </div>
+
+            <!-- Result Card -->
+            <div class="card animate-fadeIn delay-2" id="ariza-result-card">
+                <h3><i class="fas fa-eye" style="color: var(--accent-400); margin-right: 8px;"></i> Natija</h3>
+                <div id="ariza-result" style="margin-top: 1rem;">
+                    <div class="empty-state" style="padding: 2rem;">
+                        <i class="fas fa-file-lines"></i>
+                        <h3>Ariza yaratilmagan</h3>
+                        <p>Chap tarafdagi formani to'ldirib "Yaratish" tugmasini bosing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- ===== NOTES VIEW ===== -->
+    <template id="view-notes">
+        <div class="page-header animate-fadeIn">
+            <h1><i class="fas fa-book-open" style="color: var(--warning);"></i> Shaxsiy Eslatmalar</h1>
+            <p>O'z qaydlaringizni saqlang va boshqaring</p>
+        </div>
+
+        <div class="card animate-fadeIn delay-1" style="max-width: 600px; margin-bottom: 1.5rem;">
+            <h3><i class="fas fa-plus-circle" style="color: var(--primary-400); margin-right: 8px;"></i> Yangi eslatma
+            </h3>
+            <div class="form-group" style="margin-top: 1rem;">
+                <input type="text" id="note-title" placeholder="Sarlavha...">
+            </div>
+            <div class="form-group">
+                <textarea id="note-body" placeholder="Eslatma matni..." style="min-height: 80px;"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="Notes.add()">
+                <i class="fas fa-save"></i> Saqlash
+            </button>
+        </div>
+
+        <div id="notes-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+            <!-- Notes will be injected -->
+        </div>
+    </template>
+
+    <!-- ===== ADMIN PANEL VIEW ===== -->
+    <template id="view-admin">
+        <div class="page-header animate-fadeIn">
+            <h1><i class="fas fa-shield-halved" style="color: var(--secondary-400);"></i> Admin Boshqaruv Paneli</h1>
+            <p>Tizimni boshqaring: foydalanuvchilar, yangiliklar va vazifalar</p>
+        </div>
+
+        <!-- Admin Stats Row -->
+        <div class="bento-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 2rem;">
+            <div class="card stat-card card-glow-primary animate-fadeIn delay-1">
+                <div class="stat-icon-bg stat-icon-primary"><i class="fas fa-users"></i></div>
+                <div class="stat-label">Jami Foydalanuvchilar</div>
+                <div class="stat-value" id="admin-user-count">0</div>
+            </div>
+            <div class="card stat-card card-glow-secondary animate-fadeIn delay-2">
+                <div class="stat-icon-bg stat-icon-secondary"><i class="fas fa-newspaper"></i></div>
+                <div class="stat-label">Jami Yangiliklar</div>
+                <div class="stat-value" id="admin-post-count">0</div>
+            </div>
+            <div class="card stat-card card-glow-accent animate-fadeIn delay-3">
+                <div class="stat-icon-bg stat-icon-accent"><i class="fas fa-tasks"></i></div>
+                <div class="stat-label">Jami Vazifalar</div>
+                <div class="stat-value" id="admin-task-count">0</div>
+            </div>
+        </div>
+
+        <!-- Admin Actions Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Create News -->
+            <div class="card animate-fadeIn delay-2">
+                <h3><i class="fas fa-bullhorn" style="color: var(--primary-400); margin-right: 8px;"></i> Yangilik E'lon
+                    Qilish</h3>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Sarlavha</label>
+                    <input type="text" id="admin-news-title" placeholder="Yangilik sarlavhasi...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Matn</label>
+                    <textarea id="admin-news-body" placeholder="Yangilik matni..."
+                        style="min-height: 100px;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Muhimlik darajasi</label>
+                    <select id="admin-news-priority">
+                        <option value="normal">Oddiy</option>
+                        <option value="important">Muhim</option>
+                        <option value="urgent">Shoshilinch</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary w-full" onclick="Admin.postNews()">
+                    <i class="fas fa-paper-plane"></i> Chop Etish
+                </button>
+            </div>
+
+            <!-- Create Task -->
+            <div class="card animate-fadeIn delay-3">
+                <h3><i class="fas fa-clipboard-list" style="color: var(--warning); margin-right: 8px;"></i> Vazifa
+                    Biriktirish</h3>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Vazifa nomi</label>
+                    <input type="text" id="admin-task-title" placeholder="Vazifa sarlavhasi...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tavsif</label>
+                    <textarea id="admin-task-desc" placeholder="Batafsil tavsif..."
+                        style="min-height: 100px;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Muddat</label>
+                    <input type="date" id="admin-task-deadline">
+                </div>
+                <button class="btn btn-accent w-full" onclick="Admin.postTask()">
+                    <i class="fas fa-plus-circle"></i> Vazifa Qo'shish
+                </button>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="card animate-fadeIn delay-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3><i class="fas fa-users-gear" style="color: var(--secondary-400); margin-right: 8px;"></i>
+                    Foydalanuvchilar Ro'yxati</h3>
+                <button class="btn btn-sm btn-secondary" onclick="Admin.refreshUsers()">
+                    <i class="fas fa-arrows-rotate"></i> Yangilash
+                </button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Foydalanuvchi</th>
+                            <th>Rol</th>
+                            <th>XP</th>
+                            <th>Ro'yxatdan o'tgan</th>
+                            <th>Harakatlar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <!-- User rows will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <!-- ===== DOCTOR VIEW ===== -->
+    <template id="view-doctor">
+        <div class="page-header animate-fadeIn">
+            <h1 style="color: var(--accent-400);">
+                <img src="https://img.icons8.com/fluency/48/stethoscope.png" alt="Doctor"
+                    style="width: 36px; height: 36px; display: inline-block; vertical-align: middle; margin-right: 8px;">
+                Doktor Kabineti
+            </h1>
+            <p>Tibbiyot AI yordamchisi va bemorlar boshqaruvi</p>
+        </div>
+
+        <div class="bento-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <!-- Patient Stats -->
+            <div class="card stat-card doctor-card animate-fadeIn delay-1">
+                <div class="stat-icon-bg stat-icon-accent"><i class="fas fa-bed-pulse"></i></div>
+                <div class="stat-label">Bugungi Qabullar</div>
+                <div class="stat-value">12</div>
+                <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 3 yangi</div>
+            </div>
+
+            <div class="card stat-card doctor-card animate-fadeIn delay-2">
+                <div class="stat-icon-bg stat-icon-primary"><i class="fas fa-file-medical"></i></div>
+                <div class="stat-label">Tibbiy Hujjatlar</div>
+                <div class="stat-value">48</div>
+            </div>
+
+            <div class="card stat-card doctor-card animate-fadeIn delay-3">
+                <div class="stat-icon-bg stat-icon-warning"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-label">Navbatdagi Qabul</div>
+                <div class="stat-value text-sm" style="font-size: 1.4rem;">14:30</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card animate-fadeIn delay-3" style="margin-top: 1.5rem;">
+            <h3><i class="fas fa-bolt" style="color: var(--warning); margin-right: 8px;"></i> Tezkor Harakatlar</h3>
+            <div class="quick-action-grid" style="margin-top: 1rem;">
+                <div class="quick-action"
+                    onclick="Router.go('chat'); setTimeout(() => { document.getElementById('chat-mode').value='doctor'; Chat.changeMode('doctor'); }, 300);">
+                    <img src="https://img.icons8.com/fluency/48/medical-doctor.png" alt=""
+                        style="width: 40px; height: 40px;">
+                    <span>AI Tashxis</span>
+                </div>
+                <div class="quick-action" onclick="Toast.show('Retsept moduli (simulyatsiya)', 'info')">
+                    <img src="https://img.icons8.com/fluency/48/prescription.png" alt=""
+                        style="width: 40px; height: 40px;">
+                    <span>Retsept Yozish</span>
+                </div>
+                <div class="quick-action" onclick="Toast.show('Bemor qo\'shish (simulyatsiya)', 'info')">
+                    <img src="https://img.icons8.com/fluency/48/add-user-male.png" alt=""
+                        style="width: 40px; height: 40px;">
+                    <span>Bemor Qo'shish</span>
+                </div>
+                <div class="quick-action" onclick="Toast.show('Jadval ko\'rish (simulyatsiya)', 'info')">
+                    <img src="https://img.icons8.com/fluency/48/calendar--v1.png" alt=""
+                        style="width: 40px; height: 40px;">
+                    <span>Qabul Jadvali</span>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- ===== TEACHER VIEW ===== -->
+    <template id="view-teacher">
+        <div class="page-header animate-fadeIn">
+            <h1 style="color: var(--warning);">
+                <img src="https://img.icons8.com/fluency/48/classroom.png" alt="Teacher"
+                    style="width: 36px; height: 36px; display: inline-block; vertical-align: middle; margin-right: 8px;">
+                O'qituvchi Paneli
+            </h1>
+            <p>Sinf boshqaruvi va ta'lim vositalari</p>
+        </div>
+
+        <div class="bento-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="card stat-card animate-fadeIn delay-1">
+                <div class="stat-icon-bg stat-icon-warning"><i class="fas fa-users"></i></div>
+                <div class="stat-label">O'quvchilar</div>
+                <div class="stat-value">32</div>
+            </div>
+            <div class="card stat-card animate-fadeIn delay-2">
+                <div class="stat-icon-bg stat-icon-primary"><i class="fas fa-book"></i></div>
+                <div class="stat-label">Darslar</div>
+                <div class="stat-value">8</div>
+            </div>
+            <div class="card stat-card animate-fadeIn delay-3">
+                <div class="stat-icon-bg stat-icon-accent"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-label">O'rtacha Baho</div>
+                <div class="stat-value">4.2</div>
+            </div>
+        </div>
+
+        <div class="card animate-fadeIn delay-3" style="margin-top: 1.5rem;">
+            <h3><i class="fas fa-wand-magic-sparkles" style="color: var(--primary-400); margin-right: 8px;"></i> Tezkor
+                Amallar</h3>
+            <div class="quick-action-grid" style="margin-top: 1rem;">
+                <div class="quick-action" onclick="Toast.show('Test yaratish (simulyatsiya)', 'info')">
+                    <img src="https://img.icons8.com/fluency/48/test-passed.png" alt=""
+                        style="width: 40px; height: 40px;">
+                    <span>Test Yaratish</span>
+                </div>
+                <div class="quick-action" onclick="Toast.show('Uy vazifasi (simulyatsiya)', 'info')">
+                    <img src="https://img.icons8.com/fluency/48/homework.png" alt="" style="width: 40px; height: 40px;">
+                    <span>Uy vazifasi</span>
+                </div>
+                <div class="quick-action" onclick="Router.go('chat')">
+                    <img src="https://img.icons8.com/fluency/48/chatbot.png" alt="" style="width: 40px; height: 40px;">
+                    <span>AI Yordamchi</span>
+                </div>
+                <div class="quick-action" onclick="Toast.show('Baholar jadvali (simulyatsiya)', 'info')">
+                    <img src="https://img.icons8.com/fluency/48/report-card.png" alt=""
+                        style="width: 40px; height: 40px;">
+                    <span>Baholar</span>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- ===== SETTINGS VIEW ===== -->
+    <template id="view-settings">
+        <div class="page-header animate-fadeIn">
+            <h1><i class="fas fa-gear" style="color: var(--text-muted);"></i> Sozlamalar</h1>
+            <p>Profilingiz va tizim sozlamalari</p>
+        </div>
+
+        <div style="max-width: 600px;">
+            <div class="card animate-fadeIn delay-1" style="margin-bottom: 1.5rem;">
+                <h3><i class="fas fa-user-circle" style="color: var(--primary-400); margin-right: 8px;"></i> Profil
+                    Ma'lumotlari</h3>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Foydalanuvchi nomi</label>
+                    <input type="text" id="settings-username" disabled>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Rol</label>
+                    <input type="text" id="settings-role" disabled>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">XP Ball</label>
+                    <input type="text" id="settings-xp" disabled>
+                </div>
+            </div>
+
+            <div class="card animate-fadeIn delay-2" style="margin-bottom: 1.5rem;">
+                <h3><i class="fas fa-palette" style="color: var(--secondary-400); margin-right: 8px;"></i> Interfeys
+                </h3>
+                <div class="flex items-center justify-between"
+                    style="margin-top: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--glass-border);">
+                    <div>
+                        <div class="font-semibold text-sm">Bildirishnomalar</div>
+                        <div class="text-xs text-muted">Brauzer bildirishnomalari</div>
+                    </div>
+                    <button class="btn btn-sm btn-secondary"
+                        onclick="Toast.show('Bildirishnomalar yoqildi', 'success')">Yoqish</button>
+                </div>
+                <div class="flex items-center justify-between" style="padding: 0.75rem 0;">
+                    <div>
+                        <div class="font-semibold text-sm">Ma'lumotlarni tozalash</div>
+                        <div class="text-xs text-muted">Barcha lokal ma'lumotlarni o'chirish</div>
+                    </div>
+                    <button class="btn btn-sm btn-danger" onclick="Settings.clearData()">Tozalash</button>
+                </div>
+            </div>
+
+            <div class="card animate-fadeIn delay-3">
+                <h3><i class="fas fa-info-circle" style="color: var(--text-muted); margin-right: 8px;"></i> Tizim Haqida
+                </h3>
+                <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.8;">
+                    <div><strong>Versiya:</strong> 3.0 Ultimate</div>
+                    <div><strong>Yaratuvchi:</strong> Zukko AI Team</div>
+                    <div><strong>Texnologiyalar:</strong> HTML, CSS, JavaScript</div>
+                    <div><strong>AI Model:</strong> Groq API (LLaMA)</div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- ============================================================
+         MAIN SCRIPT
+         ============================================================ -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
