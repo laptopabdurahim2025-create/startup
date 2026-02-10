@@ -720,6 +720,22 @@
             </div>
 
             <div class="card animate-fadeIn delay-2" style="margin-bottom: 1.5rem;">
+                <h3><i class="fas fa-key" style="color: var(--warning); margin-right: 8px;"></i> API Konfiguratsiya</h3>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Groq API Key</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="password" id="settings-api-key" placeholder="gsk_..." style="flex:1;">
+                        <button class="btn btn-primary" onclick="Settings.saveApiKey()">
+                            <i class="fas fa-save"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-muted" style="margin-top: 0.5rem;">
+                        Bu kalit faqat sizning brauzeringizda saqlanadi. GitHub yoki serverga yuborilmaydi.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card animate-fadeIn delay-2" style="margin-bottom: 1.5rem;">
                 <h3><i class="fas fa-palette" style="color: var(--secondary-400); margin-right: 8px;"></i> Interfeys
                 </h3>
                 <div class="flex items-center justify-between"

@@ -909,8 +909,8 @@ const Chat = {
     /** @type {boolean} Is AI currently responding */
     isLoading: false,
 
-    /** Groq API Config - API_KEY is loaded from config.js (gitignored) */
-    API_KEY: window.GROQ_API_KEY || '',
+    /** Groq API Config - Priority: Window Config (Local) -> LocalStorage (Netlify/Prod) */
+    API_KEY: window.GROQ_API_KEY || localStorage.getItem('zukko_api_key') || '',
     API_URL: 'https://api.groq.com/openai/v1/chat/completions',
     MODEL: 'llama-3.3-70b-versatile',
 
@@ -1511,9 +1511,37 @@ const Settings = {
         const roleInput = document.getElementById('settings-role');
         const xpInput = document.getElementById('settings-xp');
 
+        // Load API Key
+        const apiKeyInput = document.getElementById('settings-api-key');
+        if (apiKeyInput) {
+            apiKeyInput.value = localStorage.getItem('zukko_api_key') || '';
+        }
+
         if (usernameInput) usernameInput.value = user.username;
         if (roleInput) roleInput.value = user.role;
         if (xpInput) xpInput.value = (user.xp || 0) + ' XP';
+    },
+
+    /**
+     * Save API Key
+     */
+    saveApiKey() {
+        const input = document.getElementById('settings-api-key');
+        if (!input) return;
+
+        const key = input.value.trim();
+        if (!key) {
+            localStorage.removeItem('zukko_api_key');
+            Chat.API_KEY = window.GROQ_API_KEY || ''; // Fallback to config if exists
+            Toast.show('API Kalit o\'chirildi', 'info');
+        } else {
+            if (!key.startsWith('gsk_')) {
+                return Toast.show('Noto\'g\'ri API kalit! (gsk_ bilan boshlanishi kerak)', 'error');
+            }
+            localStorage.setItem('zukko_api_key', key);
+            Chat.API_KEY = key; // Update runtime config
+            Toast.show('API Kalit saqlandi! Endi chatbot ishlaydi.', 'success');
+        }
     },
 
     /**
@@ -1523,6 +1551,7 @@ const Settings = {
         if (!confirm("DIQQAT! Barcha ma'lumotlar o'chiriladi (foydalanuvchilar, yangiliklar, eslatmalar). Davom etasizmi?")) return;
 
         Storage.clearAll();
+        localStorage.removeItem('zukko_api_key'); // Also clear API key
         Toast.show("Barcha ma'lumotlar tozalandi. Sahifa qayta yuklanadi...", 'warning');
         setTimeout(() => {
             sessionStorage.clear();
